@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Beni Ne Kadar Tanıyorsun?</title>
+  <style>
+    :root {
+      --bg1: #ff6b81;
+      --bg2: #ffb8c6;
+      --card-bg: rgba(255,255,255,0.95);
+      --accent: #ff3b5c;
+      --text-dark: #333;
+      --radius: 20px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: env(safe-area-inset-top) 12px 24px;
+      color: var(--text-dark);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    /* ---------- HEADER ---------- */
+    .header {
+      margin-top: 28px;
+      margin-bottom: 16px;
+      text-align: center;
+      color: white;
+    }
+
+    .title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 0 0 10px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.25);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .top-left, .top-right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(255,255,255,0.9);
+      color: #ff3b5c;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: default;
+      user-select: none;
+    }
+
+    .pill.clickable {
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .pill.clickable:active {
+      transform: scale(0.96);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    /* ---------- GAME CARD ---------- */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .image-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      background: #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .question {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .option-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff3b5c, #ff7a90);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255,59,92,0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+
+    .option-btn.secondary {
+      background: linear-gradient(135deg, #6c757d, #9aa0a6);
+      box-shadow: 0 6px 16px rgba(108,117,125,0.35);
+    }
+
+    .option-btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    }
+
+    .option-btn.correct {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      box-shadow: 0 6px 16px rgba(46,204,113,0.35);
+    }
+
+    .option-btn.wrong {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      box-shadow: 0 6px 16px rgba(231,76,60,0.35);
+    }
+
+    /* ---------- FOOTER / RESTART ---------- */
+    .center {
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .restart-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      background: white;
+      color: #ff3b5c;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .restart-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    }
+
+    /* ---------- START SCREEN ---------- */
+    .start-screen {
+      text-align: center;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .start-screen .image-box {
+      margin-bottom: 16px;
+    }
+
+    .start-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+      color: #ff3b5c;
+    }
+
+    /* ---------- THEME MODAL ---------- */
+    .theme-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .theme-modal.active {
+      display: flex;
+    }
+
+    .theme-box {
+      background: white;
+      border-radius: 20px;
+      padding: 18px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      animation: pop 0.25s ease;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .theme-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .theme-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 10px;
+      font-weight: 800;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    }
+
+    .theme-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+
+    .theme-romantic { background: linear-gradient(135deg, #ff6b81, #ffb8c6); }
+    .theme-night    { background: linear-gradient(135deg, #141e30, #243b55); }
+    .theme-sunset   { background: linear-gradient(135deg, #ff512f, #dd2476); }
+    .theme-ocean    { background: linear-gradient(135deg, #2193b0, #6dd5ed); }
+
+    /* ---------- RESULT SCREEN ---------- */
+    .result {
+      text-align: center;
+      padding: 16px 8px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .result h2 {
+      margin-top: 0;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #ff3b5c;
+    }
+
+    .stars {
+      font-size: 1.8rem;
+      margin: 8px 0 14px;
+    }
+
+    /* ---------- SMALL DEVICES ---------- */
+    @media (max-width: 360px) {
+      .title { font-size: 1.6rem; }
+      .pill { font-size: 0.7rem; padding: 4px 8px; }
+      .option-btn { font-size: 0.9rem; padding: 12px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER -->
+    <div class="header">
+      <h1 class="title">💖 Beni Ne Kadar Tanıyorsun? 💖</h1>
+      <div class="top-bar">
+        <div class="top-left">
+          <div class="pill">⏱ <span id="time">0</span>s</div>
+          <div class="pill">🏆 <span id="score">0</span></div>
+        </div>
+        <div class="top-right">
+          <div class="pill clickable" id="sound-btn" onclick="toggleSound()">🔇</div>
+          <div class="pill clickable" onclick="openTheme()">🎨 Tema</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME CARD -->
+    <div class="card" id="game-card"></div>
+  </div>
+
+  <!-- THEME MODAL -->
+  <div class="theme-modal" id="theme-modal">
+    <div class="theme-box">
+      <div class="theme-title">🎨 Tema Seç</div>
+      <div class="theme-grid">
+        <button class="theme-btn theme-romantic" onclick="setTheme('romantic')">Romantik</button>
+        <button class="theme-btn theme-night" onclick="setTheme('night')">Gece</button>
+        <button class="theme-btn theme-sunset" onclick="setTheme('sunset')">Gün Batımı</button>
+        <button class="theme-btn theme-ocean" onclick="setTheme('ocean')">Okyanus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO -->
+  <audio id="correctSound" src="audios/correct.mp3" preload="auto"></audio>
+  <audio id="wrongSound" src="audios/wrong.mp3" preload="auto"></audio>
+  <audio id="bgMusic" src="audios/bg.mp3" preload="auto" loop></audio>
+
+  <script>
+/* ---------------- QUESTIONS ---------------- */
+const questions = [
+  {
+    text: "İlk tanıştığımız yer neresiydi?",
+    image: "images/q1.jpg",
+    options: ["Okul kantini", "Devlet hastanesi"],
+    correct: 1
+  },
+  {
+    text: "İlişkimizin ilk yıllarında nerede yaşıyorduk?",
+    image: "images/q2.jpg",
+    options: ["Farklı şehirlerde", "Aynı bina, yan yana evlerde"],
+    correct: 1
+  },
+  {
+    text: "Kapıdan çıkıp seni görme ihtimalim neydi o zamanlar?",
+    image: "images/q3.jpg",
+    options: ["Her an", "Çok zor"],
+    correct: 0
+  },
+  {
+    text: "Birlikte en çok nereye giderdik?",
+    image: "images/q4.jpg",
+    options: ["Piknik", "Erzincan AVM sinema"],
+    correct: 1
+  },
+  {
+    text: "Sinemaya giderken asıl amacımız neydi?",
+    image: "images/q5.jpg",
+    options: ["Çamoluk dışında vakit geçirmek", "Film izlemek"],
+    correct: 0
+  },
+  {
+    text: "Aşağıdakilerden hangisi birlikte attığımız ilk adımların tarihlerinden biri değildir?",
+    image: "images/q6.jpg",
+    options: ["22.12.2022", "08.04.2025"],
+    correct: 0
+  },
+  {
+    text: "Yaz tatili deyince aklımıza ilk neresi gelir?",
+    image: "images/q7.jpg",
+    options: ["Çeşme – Alaçatı", "Sorento"],
+    correct: 0
+  },
+  {
+    text: "Birlikte deniz tatili yaptığımız şehirlerden biri hangisi?",
+    image: "images/q8.jpg",
+    options: ["İzmir, Çanakkale", "Antalya, Alanya, İzmir, Mersin"],
+    correct: 1
+  },
+  {
+    text: "Kışın birlikte yaptığımız en güzel aktivite neydi?",
+    image: "images/q9.jpg",
+    options: ["Evde oturmak", "Kayak yapmak (Erzurum & Kayseri)"],
+    correct: 1
+  },
+  {
+    text: "Hayat bizi ilk nasıl ayırdı?",
+    image: "images/q10.jpg",
+    options: ["Farklı ilçeler (Çamoluk-Şebin)", "Farklı ülkeler"],
+    correct: 0
+  },
+  {
+    text: "Uzak mesafedeyken en çok ne yapardık?",
+    image: "images/q11.jpg",
+    options: ["Hiç görüşmezdik", "En çok 2 ayda 1 buluşurduk"],
+    correct: 1
+  },
+  {
+    text: "Buluşmalara gelirken ne hissederdim?",
+    image: "images/q12.jpg",
+    options: ["Heyecan", "Arzu-tutku"],
+    correct: 1
+  },
+  {
+    text: "Bende en çok güldüğün şey ne?",
+    image: "images/q13.jpg",
+    options: ["Zeki esprilerin", "Ani mimiklerle verdiğin tepkilerin"],
+    correct: 0
+  },
+  {
+    text: "En zor zamanlarda bile ilişkimizi ayakta tutan şey neydi?",
+    image: "images/q14.jpg",
+    options: ["Sevgi ve sabır", "Şans"],
+    correct: 0
+  },
+  {
+    text: "Evlilikten önce en büyük korkumuz neydi?",
+    image: "images/q15.jpg",
+    options: ["Maddiyat", "Ya kötü giderse diye korkmak"],
+    correct: 1
+  },
+  {
+    text: "Şimdi evliyiz… kaç yıl oldu?",
+    image: "images/q16.jpg",
+    options: ["6 ay", "1 yıl"],
+    correct: 1
+  },
+  {
+    text: "Bende en sevdiğin özellik ne?",
+    image: "images/q17.jpg",
+    options: ["Anlayışlılık - ilgilenmek - yanında çocuklaşma", "Fedakarlık - çabalama"],
+    correct: 1
+  },
+  {
+    text: "Birlikte en çok ne yapmayı seviyoruz?",
+    image: "images/q18.jpg",
+    options: ["Bir şeyler izlemek + sarılıp uyumak", "Dışarı çıkmak"],
+    correct: 0
+  },
+  {
+    text: "Bizi en çok biz yapan şey ne?",
+    image: "images/q19.jpg",
+    options: ["Birbirimize dokunduğumuz anda huzur bulmak", "Aynı şeyleri sevmek"],
+    correct: 0
+  },
+  {
+    text: "12 yılın sonunda bu hikâyenin özeti ne?",
+    image: "images/q20.jpg",
+    options: ["Bir tesadüf", "Bir mucize"],
+    correct: 1
+  }
+];
+
+
+    /* ---------------- STATE ---------------- */
+    let current = 0;
+    let score = 0;
+    let timer = 0;
+    let interval = null;
+    let soundOn = false;
+    let started = false;
+
+    const card = document.getElementById("game-card");
+    const timeEl = document.getElementById("time");
+    const scoreEl = document.getElementById("score");
+    const correctSound = document.getElementById("correctSound");
+    const wrongSound = document.getElementById("wrongSound");
+    const bgMusic = document.getElementById("bgMusic");
+    const soundBtn = document.getElementById("sound-btn");
+
+    /* ---------------- INIT ---------------- */
+    renderStartScreen();
+
+    /* ---------------- START SCREEN ---------------- */
+    function renderStartScreen() {
+      card.innerHTML = `
+        <div class="start-screen">
+          <div class="image-box">
+            <img src="images/q2.jpg" alt="Başlangıç Görseli">
+          </div>
+          <div class="start-title">Hazır mısın? 😏</div>
+          <div class="center">
+            <button class="restart-btn" onclick="startGame()">🚀 Oyuna Başla</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startGame() {
+      started = true;
+      current = 0;
+      score = 0;
+      timer = 0;
+      scoreEl.textContent = score;
+      timeEl.textContent = timer;
+      clearInterval(interval);
+      interval = setInterval(() => {
+        timer++;
+        timeEl.textContent = timer;
+      }, 1000);
+      renderQuestion();
+    }
+
+    /* ---------------- RENDER QUESTION ---------------- */
+    function renderQuestion() {
+      const q = questions[current];
+      card.innerHTML = `
+        <div class="image-box">
+          <img src="${q.image}" alt="Soru Görseli">
+        </div>
+        <div class="question">${q.text}</div>
+        <div class="options">
+          <button class="option-btn" onclick="answer(0)">${q.options[0]}</button>
+          <button class="option-btn secondary" onclick="answer(1)">${q.options[1]}</button>
+        </div>
+      `;
+    }
+
+    /* ---------------- ANSWER ---------------- */
+    function answer(index) {
+      const buttons = document.querySelectorAll(".option-btn");
+      const q = questions[current];
+
+      if (index === q.correct) {
+        if (soundOn) correctSound.play();
+        buttons[index].classList.add("correct");
+        score++;
+        scoreEl.textContent = score;
+        setTimeout(() => {
+          current++;
+          if (current < questions.length) {
+            renderQuestion();
+          } else {
+            endGame();
+          }
+        }, 700);
+      } else {
+        if (soundOn) wrongSound.play();
+        buttons[index].classList.add("wrong");
+        clearInterval(interval);
+        setTimeout(() => {
+          showRestart();
+        }, 700);
+      }
+    }
+
+    /* ---------------- END GAME ---------------- */
+    function endGame() {
+      clearInterval(interval);
+      let stars = "⭐";
+      if (score >= 9) stars = "⭐⭐⭐⭐⭐";
+      else if (score >= 7) stars = "⭐⭐⭐⭐";
+      else if (score >= 5) stars = "⭐⭐⭐";
+      else if (score >= 3) stars = "⭐⭐";
+      else stars = "⭐";
+
+      card.innerHTML = `
+        <div class="result">
+          <h2>💖 Oyun Bitti!</h2>
+          <div class="stars">${stars}</div>
+          <p>Biliyordum! Doğru kişiyle birlikte olduğumu biliyordum. Seni çok seviyorum❣️</p>
+          <p>${score}/10 doğru yaptın</p>
+          <p>⏱ ${timer} saniye sürdü</p>
+          <div class="center">
+            <button class="restart-btn" onclick="renderStartScreen()">🔄 Tekrar Oyna</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- RESTART AFTER WRONG ---------------- */
+    function showRestart() {
+      card.innerHTML = `
+        <div class="result">
+          <h2>❌ Yanlış Cevap!</h2>
+          <p>Başa dönmek ister misin?</p>
+          <div class="center">
+            <button class="restart-btn" onclick="renderStartScreen()">🔄 Baştan Başla</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- SOUND ---------------- */
+    function toggleSound() {
+      soundOn = !soundOn;
+      if (soundOn) {
+        bgMusic.play().catch(() => {});
+        soundBtn.textContent = "🔊";
+      } else {
+        bgMusic.pause();
+        soundBtn.textContent = "🔇";
+      }
+    }
+
+    /* ---------------- THEME ---------------- */
+    function openTheme() {
+      document.getElementById("theme-modal").classList.add("active");
+    }
+
+    function setTheme(theme) {
+      const root = document.documentElement;
+      if (theme === "romantic") {
+        root.style.setProperty("--bg1", "#ff6b81");
+        root.style.setProperty("--bg2", "#ffb8c6");
+      }
+      if (theme === "night") {
+        root.style.setProperty("--bg1", "#141e30");
+        root.style.setProperty("--bg2", "#243b55");
+      }
+      if (theme === "sunset") {
+        root.style.setProperty("--bg1", "#ff512f");
+        root.style.setProperty("--bg2", "#dd2476");
+      }
+      if (theme === "ocean") {
+        root.style.setProperty("--bg1", "#2193b0");
+        root.style.setProperty("--bg2", "#6dd5ed");
+      }
+      document.getElementById("theme-modal").classList.remove("active");
+    }
+
+    /* Close modal when clicking outside */
+    document.getElementById("theme-modal").addEventListener("click", e => {
+      if (e.target.id === "theme-modal") {
+        document.getElementById("theme-modal").classList.remove("active");
+      }
+    });
+  </script>
+</body>
+</html>
+
